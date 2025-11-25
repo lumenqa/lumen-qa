@@ -33,6 +33,9 @@ def load_test_data_from_file(file_path):
     """Load TEST_CLASSES and TEST_OPERATIONS from a Python file"""
     try:
         spec = importlib.util.spec_from_file_location("custom_tests", file_path)
+        if spec is None or spec.loader is None:
+            console.print(f"[red]Error loading test file: could not create module spec or loader for {file_path}[/red]")
+            return {}, {}
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
 
@@ -193,7 +196,7 @@ class LiveTestRunner:
 
     def show_summary(self):
         """Show test execution summary"""
-        elapsed_time = time.time() - self.start_time
+        elapsed_time = (time.time() - self.start_time) if self.start_time else 0
 
         console.print("\n" + "━" * 70)
         console.print("\n[bold]Test Execution Summary[/bold]\n")
